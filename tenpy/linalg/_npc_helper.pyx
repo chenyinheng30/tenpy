@@ -509,7 +509,7 @@ def ChargeInfo_make_valid(self, charges=None):
 
 
 @cython.binding(True)
-def ChargeInfo_check_valid(self, charges):
+def ChargeInfo_check_valid(self, const QTYPE_t[:, :] charges):
     r"""Check, if `charges` has all entries as expected from self.mod.
 
     Parameters
@@ -522,18 +522,17 @@ def ChargeInfo_check_valid(self, charges):
     res : bool
         True, if all 0 <= charges <= self.mod (wherever self.mod != 1)
     """
-    cdef QTYPE_t[::1] chinfo_mod = self._mod
+    cdef const QTYPE_t[::1] chinfo_mod = self._mod
     cdef intp_t i, j, L = charges.shape[0], qnumber = self._qnumber
     if qnumber == 0:
         return True
-    cdef QTYPE_t[:, :] charges_ = charges
     cdef QTYPE_t q, x
     for j in range(qnumber):
         q = chinfo_mod[j]
         if q == 1:
             continue
         for i in range(L):
-            x = charges_[i, j]
+            x = charges[i, j]
             if x < 0 or x >= q:
                 return False
     return True
